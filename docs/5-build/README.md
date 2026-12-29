@@ -18,3 +18,13 @@ Python 3 (tested on Python 3.14, standard library only).
 
 ```bash
 python3 -c "import tempfile, pathlib, sys; sys.path.insert(0, 'src'); import db, dispatch; p = pathlib.Path(tempfile.mkdtemp()) / 'demo.db'; conn = db.connect(str(p), demo_data=True); order = dispatch.assign_dispatch_order(conn, dispatch.FakeMapsService(), {'orderId': 'ORD-1', 'dispatcherId': 'D-1', 'driverId': 'DRV-1', 'truckId': 'TRK-1', 'routeId': 'RT-1', 'plannedStartAt': '2026-12-30T08:00:00', 'plannedEndAt': '2026-12-30T12:00:00'}); print(order['id'], order['status']); conn.close()"
+python3 -m unittest discover -s tests -v
+elif event == "cancel":
+        if current in {
+            DispatchOrderStatus.ASSIGNED,
+            DispatchOrderStatus.ACCEPTED,
+            DispatchOrderStatus.IN_PROGRESS,
+        }:
+            next_status = DispatchOrderStatus.CANCELLED
+        else:
+            raise DomainError(409, f"cancel not allowed in {current.value}")
