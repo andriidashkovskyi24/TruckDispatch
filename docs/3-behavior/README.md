@@ -1,28 +1,26 @@
 # Lab 3 — Behavior
 
-## Sequence diagram: UC2 Do Something Else
-
-<!-- Replace the title with the number and the name of YOUR main use case — the one you specified in Lab 1. -->
+## Sequence diagram: UC2 Assign DispatchOrder
 
 ```mermaid
 sequenceDiagram
-    actor User as Role One
+    actor Dispatcher as Dispatcher
     participant Web as Web App
     participant API
     participant DB as Database
 
-    User->>Web: do something
-    Web->>API: POST /things
-    API->>DB: read what the rule needs
+    Dispatcher->>Web: assign order to driver and truck
+    Web->>API: POST /dispatch-orders/{id}/assign
+    API->>DB: read active orders for driver (BR-1) and overlapping orders for truck (BR-2)
     DB-->>API: rows
-    alt the rule says no
+    alt BR-1 or BR-2 violated
         API-->>Web: 409 Conflict, with the reason
-        Web-->>User: shows the reason
-    else it is allowed
-        API->>DB: insert the thing
+        Web-->>Dispatcher: shows conflict reason
+    else assignment allowed
+        API->>DB: insert/update assignment (status = Assigned)
         DB-->>API: saved
-        API-->>Web: 201 Created, with the thing
-        Web-->>User: shows the result
+        API-->>Web: 200 OK / 201 Created, with Assigned order
+        Web-->>Dispatcher: shows Assigned status
     end
 ```
 
@@ -30,22 +28,23 @@ How it follows the use case:
 
 | Use case | In the diagram |
 |---|---|
-| steps _TODO_ | _TODO: which messages_ |
-| extension _TODO_ | _TODO: which branch of `alt`_ |
+| steps 1–4 (select order, driver, truck, time window; validate and assign) | `Dispatcher->>Web`, `Web->>API`, `API->>DB: read...`, `API->>DB: insert/update assignment`, `API-->>Dispatcher` |
+| extension (BR-1 active driver conflict or BR-2 overlapping truck schedule) | `alt BR-1 or BR-2 violated` branch returning `409 Conflict` |
 
-## State machine: SecondClass
-
-<!-- Replace SecondClass with the name of YOUR entity with a life cycle. -->
+## State machine: DispatchOrder
 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> StateOne : create
-    StateOne --> StateTwo : eventOne [guard] / effect
-    StateOne --> StateFour : eventTwo
-    StateTwo --> StateThree : eventThree
-    StateThree --> [*]
-    StateFour --> [*]
+    [*] --> Assigned : assignOrder [BR-1 & BR-2 ok]
+    Assigned --> Accepted : acceptOrder
+    Assigned --> Cancelled : cancelOrder
+    Accepted --> InProgress : startOrder
+    Accepted --> Cancelled : cancelOrder
+    InProgress --> Completed : completeOrder
+    InProgress --> Cancelled : cancelOrder
+    Completed --> [*]
+    Cancelled --> [*]
 ```
 
 The states are the values of the enumeration in the [class diagram](../2-structure/README.md).
@@ -56,22 +55,23 @@ Every state meets every event. A cell says what happens: **→ State** (a transi
 error, nothing changes), **ignore** (nothing changes, no error) or **n/a** (the event cannot occur in this state).
 No cell stays empty.
 
-| State \ Event | eventOne | eventTwo | eventThree |
-|---|---|---|---|
-| **StateOne** | → StateTwo, if the guard holds; else reject | → StateFour | _TODO_ |
-| **StateTwo** | _TODO_ | _TODO_ | → StateThree |
-| **StateThree** | _TODO_ | _TODO_ | _TODO_ |
-| **StateFour** | _TODO_ | _TODO_ | _TODO_ |
+| State \ Event | assignOrder | acceptOrder | startOrder | completeOrder | cancelOrder |
+|---|---|---|---|---|---|
+| **Assigned** | reject | → Accepted | reject | reject | → Cancelled |
+| **Accepted** | reject | ignore | → InProgress | reject | → Cancelled |
+| **InProgress** | reject | ignore | ignore | → Completed | → Cancelled |
+| **Completed** | reject | n/a | n/a | ignore | reject |
+| **Cancelled** | reject | n/a | n/a | n/a | ignore |
 
 ## Findings
 
 | # | Cell | What the table showed | Decision |
 |---|---|---|---|
-| **F1** | _TODO: State × event_ | _TODO: what you had not thought about_ | _TODO: what you decided, and what you changed in the diagram_ |
+| **F1** | **InProgress × cancelOrder** | An order already in progress can still be cancelled, which frees the driver and truck only if `Cancelled` is treated as non-active in `BR-1` and `BR-2`. | Kept `InProgress --> Cancelled : cancelOrder` in the state machine and confirmed `BR-1`/`BR-2` exclude `Cancelled` and `Completed`. |
 
 ## Tests that follow from the model (optional now — you automate at least one in Lab 5)
 
 | Test | Events | Expected | Covers |
 |---|---|---|---|
-| TC1 | _TODO_ | _TODO_ | the main path |
-| TC2 | _TODO_ | _TODO_ | a "reject" cell |
+| TC1 | `assignOrder` → `acceptOrder` → `startOrder` → `completeOrder` | Order reaches `Completed`; driver and truck are free again | the main path |
+| TC2 | `assignOrder` (driver already has active order) | `409 Conflict` / rejected; state stays unchanged | a "reject" cell (`BR-1`) |
