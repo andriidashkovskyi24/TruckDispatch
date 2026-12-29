@@ -2,44 +2,19 @@
 
 ## What was built
 
-_TODO: one sentence — which use case, from where to where (for example: from an API call down to the database)._
+Implemented `UC2 Assign DispatchOrder` as a vertical slice from the HTTP API call (`src/api.py`) through the dispatch business logic (`src/dispatch.py`) down to the SQLite database and `outbox` queue (`src/db.py`), including `BR-1`/`BR-2` checks, `Maps Service` fallback, and `DispatchOrder` state transitions.
 
 | File | What it is | Model it follows |
 |---|---|---|
-| `src/…` | _TODO_ | _TODO: which diagram or table of Labs 1–4_ |
-| `tests/…` | _TODO_ | _TODO_ |
+| `src/api.py` | HTTP handler and server wrapper for `/orders` and order events | Lab 4 C4 container diagram (`API`) |
+| `src/db.py` | SQLite schema, connection setup, demo data, and `outbox` table | Lab 4 C4 container diagram (`Database`) and Lab 2 domain entities |
+| `src/dispatch.py` | `DispatchOrderStatus`, `FakeMapsService`, `assign_dispatch_order` (`BR-1`/`BR-2` + fallback), and `apply_order_event` | Lab 1 `UC2` spec, Lab 2 class diagram, Lab 3 sequence & state machine diagrams |
+| `tests/test_dispatch.py` | Vertical slice tests over HTTP and SQLite (`main success`, `outbox`, `BR-1` conflict) | Lab 1 `UC2` & extensions, Lab 3 test cases (`TC1`/`TC2`) |
+| `tests/test_state_machine.py` | State machine tests (`F1` cancelling `InProgress`, rejecting invalid transition after `Completed`) | Lab 3 state machine, state-event table, and finding `F1` |
 
 ## How to run it
 
-_TODO: what must be installed (language and version). Then the exact commands, each in its own block._
+Python 3 (tested on Python 3.14, standard library only).
 
 ```bash
-echo "TODO: the command that starts your program"
-```
-
-```bash
-echo "TODO: the command that runs your tests"
-```
-
-_TODO: one example of a request and its answer — the main success scenario; and one that is refused._
-
-## The state machine in the code
-
-_TODO: the file and the name of the ONE place where the transitions are decided, and that piece of code (5–15 lines)._
-
-## Code against the models
-
-Each row compares one thing in the models with the code. **Convergence** — the code is as designed.
-**Divergence** — the code has something the models do not. **Absence** — the models have something the code does not.
-Every difference has a decision: fix the code, fix the model, or accept it with a reason.
-
-| # | In the models | In the code | Verdict | Decision |
-|---|---|---|---|---|
-| 1 | _TODO_ | _TODO_ | _TODO_ | _TODO_ |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
-| 6 | | | | |
-
-**What the comparison showed.** _TODO: two or three sentences._
+python3 -c "import tempfile, pathlib, sys; sys.path.insert(0, 'src'); import db, dispatch; p = pathlib.Path(tempfile.mkdtemp()) / 'demo.db'; conn = db.connect(str(p), demo_data=True); order = dispatch.assign_dispatch_order(conn, dispatch.FakeMapsService(), {'orderId': 'ORD-1', 'dispatcherId': 'D-1', 'driverId': 'DRV-1', 'truckId': 'TRK-1', 'routeId': 'RT-1', 'plannedStartAt': '2026-12-30T08:00:00', 'plannedEndAt': '2026-12-30T12:00:00'}); print(order['id'], order['status']); conn.close()"
