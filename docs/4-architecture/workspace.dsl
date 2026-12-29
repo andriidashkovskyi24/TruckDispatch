@@ -1,33 +1,35 @@
-workspace "Name of Your System" "One sentence: what the system is for." {
+workspace "TruckDispatch" "Dispatching freight trips, assigning drivers and trucks to routes, and tracking order status." {
 
     model {
-        roleOne = person "Role One" "What this person wants from the system"
-        roleTwo = person "Role Two" "What this person wants from the system"
+        dispatcher = person "Dispatcher" "Plans routes, assigns drivers and trucks, and cancels dispatch orders"
+        driver = person "Driver" "Reviews assigned orders, accepts or starts trips, and updates progress"
 
-        yourSystem = softwareSystem "Name of Your System" "What the system does, in one sentence" {
-            webApp = container "Web App" "What the users see and do here" "HTML, JavaScript" "Browser"
-            api = container "API" "The business rules of the system" "Python"
-            database = container "Database" "What the system remembers" "SQLite" "Database"
+        truckDispatch = softwareSystem "TruckDispatch" "Manages dispatch orders, driver and truck assignments, and trip status" {
+            webApp = container "Web App" "Dispatch and driver interface; no business rules" "HTML, JavaScript" "Browser"
+            api = container "API" "REST API, BR-1 and BR-2 checks, DispatchOrder state transitions" "Python"
+            database = container "Database" "Stores dispatchers, drivers, trucks, routes, dispatch_orders, and queued notifications" "SQLite" "Database"
         }
 
-        externalSystem = softwareSystem "External System" "What it does for your system" "External"
+        mapsService = softwareSystem "Maps Service" "Provides route distance, estimated travel time, and map links" "External"
 
-        roleOne -> webApp "Does something with"
-        roleTwo -> webApp "Does something else with"
+        dispatcher -> webApp "Plans routes and assigns dispatch orders with"
+        driver -> webApp "Reviews orders and updates trip status with"
         webApp -> api "Calls" "JSON/HTTP"
         api -> database "Reads and writes" "SQL"
-        api -> externalSystem "Sends something through" "HTTPS"
+        api -> mapsService "Requests route distance and travel time from" "HTTPS/JSON"
     }
 
     views {
-        systemContext yourSystem "context" {
+        systemContext truckDispatch "context" {
             include *
             autolayout tb
         }
-        container yourSystem "containers" {
+
+        container truckDispatch "containers" {
             include *
             autolayout tb
         }
+
         styles {
             element "Person" {
                 shape Person
@@ -39,19 +41,20 @@ workspace "Name of Your System" "One sentence: what the system is for." {
                 color #ffffff
             }
             element "External" {
-                background #8a8a8a
+                background #999999
                 color #ffffff
             }
             element "Container" {
                 background #438dd5
                 color #ffffff
             }
-            element "Database" {
-                shape Cylinder
-            }
             element "Browser" {
                 shape WebBrowser
             }
+            element "Database" {
+                shape Cylinder
+            }
         }
     }
+
 }
