@@ -1,22 +1,24 @@
-@startuml use-case-diagram
+@startuml
 left to right direction
 skinparam packageStyle rectangle
 
-actor "Role One" as R1
-actor "Role Two" as R2
+actor "Dispatcher" as Dispatcher
+actor "Driver" as Driver
 
-rectangle "Name of Your System" {
-  usecase "Do Something" as UC1
-  usecase "Do Something Else" as UC2
-  usecase "Do a Third Thing" as UC3
-  usecase "Do a Fourth Thing" as UC4
+rectangle "TruckDispatch" {
+  usecase "Create Route" as UC1
+  usecase "Assign DispatchOrder" as UC2
+  usecase "Respond to DispatchOrder" as UC3
+  usecase "Update Trip Status" as UC4
+  usecase "Cancel DispatchOrder" as UC5
 }
 
-actor "External\nSystem" as Ext <<system>>
+actor "Maps\nService" as Maps <<system>>
 
-R1 -- UC1
-R1 -- UC2
-R2 -- UC3
-R2 -- UC4
-UC2 -- Ext
+Dispatcher -- UC1
+Dispatcher -- UC2
+UC2 -- Maps
+Driver -- UC3
+Driver -- UC4
+Dispatcher -- UC5
 @enduml
