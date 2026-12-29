@@ -7,7 +7,7 @@ TruckDispatch is a small dispatch system for managing freight trips and assignin
 | **Author** | Dashkovskiy Andriy OPI-31 |
 | **Roles** | Dispatcher, Driver |
 | **Main use case** | UC2 Assign DispatchOrder |
-| **Entity with a life cycle** | DispatchOrder: Draft, Assigned, Accepted, Declined, InProgress, Completed, Cancelled |
+| **Entity with a life cycle** | DispatchOrder: Assigned, Accepted, InProgress, Completed, Cancelled |
 | **External system** | Maps Service (simulated in Lab 5) |
 
 ## Labs
