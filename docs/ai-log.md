@@ -45,6 +45,6 @@ Never give an AI tool passwords, keys or other people's personal data.
 | | |
 |---|---|
 | **Tool** | Gemini |
-| **What I asked** | Implement the UC2 vertical slice with tests and documentation. |
-| **What I accepted** | The validation, outbox queue, estimate fallback, cancel check and comparison table. |
-| **What I rejected, and why** | Output split into several blocks and a stale test placeholder, because I needed complete files. |
+| **What I asked** | Implemented the `UC2 Assign DispatchOrder` vertical slice with tests and documentation, checked it against the lab guide, and fixed issues. |
+| **What I accepted** | `BR-1`/`BR-2` checks, `outbox` queue, server startup, route estimation fallback, ignoring duplicate `cancel`, tests, and the README with a 12-row reconciliation table. |
+| **What I rejected, and why** | Splitting output into multiple blocks instead of full files, and the stale test placeholder. Three extra tests, since four are enough for the requirements. |
