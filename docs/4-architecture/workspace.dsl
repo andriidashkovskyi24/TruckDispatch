@@ -2,7 +2,7 @@ workspace "TruckDispatch" "Dispatching freight trips, assigning drivers and truc
 
     model {
         dispatcher = person "Dispatcher" "Plans routes, assigns drivers and trucks, and cancels dispatch orders"
-        driver = person "Driver" "Reviews assigned orders, accepts or starts trips, and updates progress"
+        driver = person "Driver" "Reviews assigned orders, accepts or declines them, and updates trip progress"
 
         truckDispatch = softwareSystem "TruckDispatch" "Manages dispatch orders, driver and truck assignments, and trip status" {
             webApp = container "Web App" "Dispatch and driver interface; no business rules" "HTML, JavaScript" "Browser"
