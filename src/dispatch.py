@@ -33,14 +33,20 @@ class FakeMapsService:
     def get_route_estimate(self, origin: str, destination: str) -> tuple[int, int]:
         if self.should_timeout:
             raise TimeoutError("Maps Service timeout")
-        return (540, 420)
+        estimates = {
+            ("Lviv", "Kyiv"): (540, 420),
+            ("Kyiv", "Odesa"): (475, 360),
+            ("Stryi", "Uzhhorod"): (210, 240),
+        }
+        return estimates[(origin, destination)]
 
 
 class DomainError(Exception):
-    def __init__(self, status_code: int, message: str) -> None:
+    def __init__(self, status_code: int, message: str, existing: dict | None = None) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.message = message
+        self.existing = existing
 
 
 def _overlaps(a_start: datetime, a_end: datetime, b_start: datetime, b_end: datetime) -> bool:
@@ -70,8 +76,11 @@ def assign_dispatch_order(
     driver_id = str(payload["driverId"])
     truck_id = str(payload["truckId"])
     route_id = str(payload["routeId"])
-    start_at = datetime.fromisoformat(str(payload["plannedStartAt"]))
-    end_at = datetime.fromisoformat(str(payload["plannedEndAt"]))
+    try:
+        start_at = datetime.fromisoformat(str(payload["plannedStartAt"]))
+        end_at = datetime.fromisoformat(str(payload["plannedEndAt"]))
+    except ValueError:
+        raise DomainError(400, "dates must be in ISO format")
     if end_at <= start_at:
         raise DomainError(400, "plannedEndAt must be after plannedStartAt")
 
@@ -94,18 +103,19 @@ def assign_dispatch_order(
         dist_km, est_min = maps.get_route_estimate(route_row["origin"], route_row["destination"])
     except TimeoutError:
         manual = payload.get("manualEstimate")
-        if not manual:
-            raise DomainError(503, "maps service timeout and no manual estimate provided")
-        dist_km = int(manual["distanceKm"])
-        est_min = int(manual["estimatedMinutes"])
+        if manual:
+            dist_km = int(manual["distanceKm"])
+            est_min = int(manual["estimatedMinutes"])
+        elif route_row["distance_km"] is not None and route_row["estimated_minutes"] is not None:
+            dist_km, est_min = route_row["distance_km"], route_row["estimated_minutes"]
+        else:
+            raise DomainError(503, "maps service timeout and no manual or cached estimate")
         fallback_used = 1
 
-    conn.execute(
-        "UPDATE routes SET distance_km = ?, estimated_minutes = ? WHERE id = ?",
-        (dist_km, est_min, route_id),
-    )
+    if conn.execute("SELECT 1 FROM dispatch_orders WHERE id = ?", (order_id,)).fetchone():
+        raise DomainError(409, "order id already exists")
 
-    # BR-1 & BR-2 inside transaction
+    # BR-1 & BR-2: checked before anything is written
     active_rows = conn.execute(
         """
         SELECT id, driver_id, truck_id, planned_start_at, planned_end_at, status
@@ -116,7 +126,8 @@ def assign_dispatch_order(
 
     for row in active_rows:
         if row["driver_id"] == driver_id:
-            raise DomainError(409, "BR-1: driver already has an active dispatch order")
+            # extension 4a: show the existing order
+            raise DomainError(409, "BR-1: driver already has an active dispatch order", get_order(conn, row["id"]))
         if row["truck_id"] == truck_id and _overlaps(
             datetime.fromisoformat(row["planned_start_at"]),
             datetime.fromisoformat(row["planned_end_at"]),
@@ -125,6 +136,10 @@ def assign_dispatch_order(
         ):
             raise DomainError(409, "BR-2: truck has an overlapping active dispatch order")
 
+    conn.execute(
+        "UPDATE routes SET distance_km = ?, estimated_minutes = ? WHERE id = ?",
+        (dist_km, est_min, route_id),
+    )
     status = DispatchOrderStatus.ASSIGNED.value
     conn.execute(
         """
@@ -196,6 +211,8 @@ def apply_order_event(conn: sqlite3.Connection, order_id: str, event: str) -> di
             DispatchOrderStatus.IN_PROGRESS,
         }:
             next_status = DispatchOrderStatus.CANCELLED
+        elif current == DispatchOrderStatus.CANCELLED:
+            next_status = current  # repeated cancel is ignored
         else:
             raise DomainError(409, f"cancel not allowed in {current.value}")
     else:

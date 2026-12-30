@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse
 
+import db as database
 import dispatch
 
 
@@ -58,12 +59,22 @@ class Api(BaseHTTPRequestHandler):
                 return
             self._send_json(404, {"error": "not found"})
         except dispatch.DomainError as err:
-            self._send_json(err.status_code, {"error": err.message})
+            body = {"error": err.message}
+            if err.existing:
+                body["existing"] = err.existing
+            self._send_json(err.status_code, body)
 
     def log_message(self, format: str, *args: object) -> None:
         return
 
 
-def serve(db_path: str | None, port: int = 0) -> ThreadingHTTPServer:
+def serve(db_path: str | None, port: int = 0) -> HTTPServer:
     _ = db_path
-    return ThreadingHTTPServer(("127.0.0.1", port), Api)
+    # запити обробляються по черзі, тож два призначення не пройдуть перевірки одночасно
+    return HTTPServer(("127.0.0.1", port), Api)
+
+
+if __name__ == "__main__":
+    Api.db = database.connect("dispatch.db", demo_data=True)
+    print("http://127.0.0.1:8000")
+    serve(None, 8000).serve_forever()
