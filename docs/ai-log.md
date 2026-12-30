@@ -9,42 +9,42 @@ Never give an AI tool passwords, keys or other people's personal data.
 | | |
 |---|---|
 | **Tool** | Gemini |
-| **What I asked** | I shared the list of topics already taken by classmates, selected TruckDispatch (Dispatcher, Driver, DispatchOrder, Maps Service), and pasted the starter templates for README.md, use-case-diagram.puml, and docs/1-requirements/README.md to draft Lab 1. |
-| **What I accepted** | The scope of 5 use cases, the UC2 Assign DispatchOrder specification with extensions (2a, 4a, 4b), business rules BR-1 and BR-2, and the PlantUML source code, verified by rendering use-case-diagram.svg on the PlantUML server. |
-| **What I rejected, and why** | Rejected overly broad logistics and fleet maintenance features to keep the MVP small and manageable for Lab 5. |
+| **What I asked** | Draft Lab 1 for TruckDispatch using the starter templates. |
+| **What I accepted** | The 5 use cases, the UC2 specification with extensions 2a, 4a, 4b, rules BR-1 and BR-2, and the PlantUML code, after rendering the diagram. |
+| **What I rejected, and why** | Broad logistics and fleet maintenance features, to keep the system small. |
 
 ## Lab 2 — Structure and data
 
 | | |
 |---|---|
 | **Tool** | Gemini |
-| **What I asked** | Shared the current version of docs/2-structure/README.md for TruckDispatch and asked to review structural completeness, diagrams, and alignment with the lab requirements. |
-| **What I accepted** | The check for missing sections, entity relationship logic, and alignment of BR-1 and BR-2 constraints after my own review. |
-| **What I rejected, and why** | Rejected phrasings that overstated the model's role and irrelevant technical steps, since I handled the final assembly and verification myself. |
+| **What I asked** | Review docs/2-structure/README.md for completeness and agreement with the lab requirements. |
+| **What I accepted** | Notes on missing sections, relationship logic and the BR-1 and BR-2 constraints. |
+| **What I rejected, and why** | Wording that overstated the model, and irrelevant technical steps. |
 
 ## Lab 3 — Behavior
 
 | | |
 |---|---|
 | **Tool** | Gemini |
-| **What I asked** | Drafted docs/3-behavior/README.md for UC2 Assign DispatchOrder and DispatchOrder using the lab template, then checked the rendered diagrams and tables. |
-| **What I accepted** | The Mermaid sequence and state machine structure, the filled state-event table, the F1 finding on cancelling an in-progress order, and the TC1/TC2 test cases after manual review. |
-| **What I rejected, and why** | Kept the behavior scope limited to the existing BR-1 and BR-2 rules and core status transitions without adding extra services or unrequested diagrams. |
+| **What I asked** | Draft the Lab 3 page for UC2 and DispatchOrder using the template. |
+| **What I accepted** | The sequence diagram, state machine, state-event table, finding F1 and tests TC1/TC2, after checking them. |
+| **What I rejected, and why** | Extra services and diagrams, to stay within the existing rules and states. |
 
 ## Lab 4 — Architecture
 
 | | |
 |---|---|
 | **Tool** | Gemini |
-| **What I asked** | Drafted workspace.dsl and docs/4-architecture/README.md for the TruckDispatch C4 context and container views, reviewed the Light-theme SVG exports, and resolved stale diagram renders. |
-| **What I accepted** | The container model aligned with Labs 1–3 (Web App, API, Database), the external Maps Service link, the responsibilities table, and ADR-001 after manual review of the diagrams. |
-| **What I rejected, and why** | Excluded extra services and dark diagram variants, and fixed stale template labels and caching issues in README.md. |
+| **What I asked** | Draft workspace.dsl and the Lab 4 page with context and container views. |
+| **What I accepted** | The container model, the Maps Service link, the responsibilities table and ADR-001, after reviewing the diagrams. |
+| **What I rejected, and why** | Extra services and dark diagram versions, which were not needed. |
 
 ## Lab 5 — Build and check
 
 | | |
 |---|---|
 | **Tool** | Gemini |
-| **What I asked** | Implemented the UC2 Assign DispatchOrder vertical slice, tests, documentation, and folder READMEs. |
-| **What I accepted** | Validation and outbox queue logic, route estimation fallback, order cancellation check, model convergence table, and final README. |
-| **What I rejected, and why** | Merged preview formatting, multi-block splits instead of a single copyable file, and the stale test placeholder. |
+| **What I asked** | Implement the UC2 vertical slice with tests and documentation. |
+| **What I accepted** | The validation, outbox queue, estimate fallback, cancel check and comparison table. |
+| **What I rejected, and why** | Output split into several blocks and a stale test placeholder, because I needed complete files. |
